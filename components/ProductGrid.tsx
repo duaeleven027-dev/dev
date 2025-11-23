@@ -1,18 +1,18 @@
 import React, { useState } from 'react';
-import { Product, Category, CartItem } from '../types';
-import { MOCK_PRODUCTS } from '../constants';
+import { Product, Category } from '../types';
 import { ShoppingCart, Plus, Filter } from 'lucide-react';
 
 interface ProductGridProps {
+  products: Product[];
   onAddToCart: (product: Product) => void;
 }
 
-export const ProductGrid: React.FC<ProductGridProps> = ({ onAddToCart }) => {
+export const ProductGrid: React.FC<ProductGridProps> = ({ products, onAddToCart }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
   const filteredProducts = selectedCategory === 'All'
-    ? MOCK_PRODUCTS
-    : MOCK_PRODUCTS.filter(p => p.category === selectedCategory);
+    ? products
+    : products.filter(p => p.category === selectedCategory);
 
   return (
     <section className="py-16 px-4 max-w-7xl mx-auto" id="catalog">
@@ -55,11 +55,14 @@ export const ProductGrid: React.FC<ProductGridProps> = ({ onAddToCart }) => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
         {filteredProducts.map((product) => (
           <div key={product.id} className="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-shadow duration-300 overflow-hidden group border border-gray-100">
-            <div className="relative h-64 overflow-hidden">
+            <div className="relative h-64 overflow-hidden bg-gray-100">
               <img
-                src={product.imageUrl}
+                src={product.imageUrl || 'https://via.placeholder.com/400x300?text=No+Image'}
                 alt={product.name}
                 className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = 'https://via.placeholder.com/400x300?text=Image+Error';
+                }}
               />
               <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold text-brand-800 shadow-sm">
                 {product.origin}

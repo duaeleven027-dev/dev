@@ -25,16 +25,7 @@ Jawablah dengan ringkas dan membantu.
 
 export const getChatSession = (): Chat => {
   if (!chatSession) {
-    // Ambil key dari Vite
-      const apiKey = import.meta.env.VITE_GEMINI_API_KEY; 
-      
-      // Cek biar gak error diam-diam
-      if (!apiKey) {
-        throw new Error("API Key hilang! Cek Vercel Environment Variables.");
-      }
-
-      // Masukkan key ke AI
-      const ai = new GoogleGenAI({ apiKey: apiKey });
+    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
     chatSession = ai.chats.create({
       model: 'gemini-2.5-flash',
       config: {

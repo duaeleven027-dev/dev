@@ -1,16 +1,25 @@
+
 import React, { useState } from 'react';
-import { ShoppingBag, Menu, X, Phone, MapPin, Facebook, Instagram, ChevronRight } from 'lucide-react';
+import { ShoppingBag, Menu, X, Phone, MapPin, Facebook, Instagram, ChevronRight, Lock } from 'lucide-react';
 import { ProductGrid } from './components/ProductGrid';
 import { CoopRegistration } from './components/CoopRegistration';
 import { AIChatbot } from './components/AIChatbot';
-import { Product, CartItem, NewsItem } from './types';
-import { MOCK_NEWS } from './constants';
+import { AdminDashboard } from './components/AdminDashboard';
+import { OutletLocations } from './components/OutletLocations';
+import { Product, CartItem, Order, Registrant, Outlet } from './types';
+import { MOCK_PRODUCTS, MOCK_NEWS, MOCK_ORDERS, MOCK_REGISTRANTS, MOCK_OUTLETS } from './constants';
 
 const App: React.FC = () => {
-  const [view, setView] = useState<'home' | 'catalog' | 'join'>('home');
+  const [view, setView] = useState<'home' | 'catalog' | 'join' | 'locations' | 'admin'>('home');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+
+  // Application State lifted up for Admin Management
+  const [products, setProducts] = useState<Product[]>(MOCK_PRODUCTS);
+  const [orders, setOrders] = useState<Order[]>(MOCK_ORDERS);
+  const [registrants, setRegistrants] = useState<Registrant[]>(MOCK_REGISTRANTS);
+  const [outlets, setOutlets] = useState<Outlet[]>(MOCK_OUTLETS);
 
   const addToCart = (product: Product) => {
     setCart(prev => {
@@ -30,12 +39,47 @@ const App: React.FC = () => {
   const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
   const handleCheckout = () => {
+    // In a real app, this would create an order in the database first
+    const newOrder: Order = {
+      id: `ORD-${Date.now()}`,
+      customerName: 'Pelanggan Website', // Placeholder
+      date: new Date().toISOString().split('T')[0],
+      total: cartTotal,
+      status: 'pending',
+      items: [...cart]
+    };
+    setOrders(prev => [newOrder, ...prev]);
+
     const message = `Halo UMKM Center Kaubun, saya ingin memesan:\n\n${cart.map(i => `- ${i.name} (${i.quantity}x) - Rp ${(i.price * i.quantity).toLocaleString('id-ID')}`).join('\n')}\n\nTotal: Rp ${cartTotal.toLocaleString('id-ID')}\n\nMohon konfirmasi ketersediaannya.`;
     const encoded = encodeURIComponent(message);
     window.open(`https://wa.me/6281234567890?text=${encoded}`, '_blank');
+    setCart([]);
+    setIsCartOpen(false);
   };
 
-  const NavLink = ({ to, label }: { to: 'home' | 'catalog' | 'join', label: string }) => (
+  const handleRegister = (data: Omit<Registrant, 'id' | 'date' | 'status'>) => {
+    const newRegistrant: Registrant = {
+      ...data,
+      id: `REG-${Date.now()}`,
+      date: new Date().toISOString().split('T')[0],
+      status: 'new'
+    };
+    setRegistrants(prev => [newRegistrant, ...prev]);
+  };
+
+  // Admin Handlers
+  const handleAddProduct = (product: Product) => setProducts(prev => [product, ...prev]);
+  const handleUpdateProduct = (updated: Product) => setProducts(prev => prev.map(p => p.id === updated.id ? updated : p));
+  const handleDeleteProduct = (id: string) => setProducts(prev => prev.filter(p => p.id !== id));
+  const handleUpdateOrderStatus = (id: string, status: Order['status']) => setOrders(prev => prev.map(o => o.id === id ? { ...o, status } : o));
+  const handleUpdateRegistrantStatus = (id: string, status: Registrant['status']) => setRegistrants(prev => prev.map(r => r.id === id ? { ...r, status } : r));
+  
+  // Outlet Admin Handlers
+  const handleAddOutlet = (outlet: Outlet) => setOutlets(prev => [outlet, ...prev]);
+  const handleUpdateOutlet = (updated: Outlet) => setOutlets(prev => prev.map(o => o.id === updated.id ? updated : o));
+  const handleDeleteOutlet = (id: string) => setOutlets(prev => prev.filter(o => o.id !== id));
+
+  const NavLink = ({ to, label }: { to: 'home' | 'catalog' | 'join' | 'locations', label: string }) => (
     <button
       onClick={() => { setView(to); setIsMenuOpen(false); }}
       className={`text-sm font-medium transition-colors ${view === to ? 'text-brand-600' : 'text-gray-600 hover:text-brand-600'}`}
@@ -43,6 +87,26 @@ const App: React.FC = () => {
       {label}
     </button>
   );
+
+  if (view === 'admin') {
+    return (
+      <AdminDashboard 
+        products={products}
+        orders={orders}
+        registrants={registrants}
+        outlets={outlets}
+        onAddProduct={handleAddProduct}
+        onUpdateProduct={handleUpdateProduct}
+        onDeleteProduct={handleDeleteProduct}
+        onUpdateOrderStatus={handleUpdateOrderStatus}
+        onUpdateRegistrantStatus={handleUpdateRegistrantStatus}
+        onAddOutlet={handleAddOutlet}
+        onUpdateOutlet={handleUpdateOutlet}
+        onDeleteOutlet={handleDeleteOutlet}
+        onLogout={() => setView('home')}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col font-sans">
@@ -65,6 +129,7 @@ const App: React.FC = () => {
             <div className="hidden md:flex items-center gap-8">
               <NavLink to="home" label="Beranda" />
               <NavLink to="catalog" label="Produk" />
+              <NavLink to="locations" label="Lokasi" />
               <NavLink to="join" label="Gabung Koperasi" />
             </div>
 
@@ -97,6 +162,7 @@ const App: React.FC = () => {
             <div className="px-4 pt-2 pb-6 space-y-4 flex flex-col">
               <NavLink to="home" label="Beranda" />
               <NavLink to="catalog" label="Produk Kami" />
+              <NavLink to="locations" label="Lokasi Outlet" />
               <NavLink to="join" label="Gabung Koperasi" />
             </div>
           </div>
@@ -251,7 +317,7 @@ const App: React.FC = () => {
             </section>
 
             {/* Featured Product Teaser */}
-            <ProductGrid onAddToCart={addToCart} />
+            <ProductGrid products={products} onAddToCart={addToCart} />
           </>
         )}
 
@@ -261,11 +327,14 @@ const App: React.FC = () => {
                 <h1 className="text-4xl font-serif font-bold">Katalog Kami</h1>
                 <p className="text-brand-100 mt-2">Jelajahi produk terbaik dari 30+ mitra kami</p>
              </div>
-             <ProductGrid onAddToCart={addToCart} />
+             <ProductGrid products={products} onAddToCart={addToCart} />
           </div>
         )}
 
-        {view === 'join' && <CoopRegistration />}
+        {view === 'join' && <CoopRegistration onRegister={handleRegister} />}
+
+        {view === 'locations' && <OutletLocations outlets={outlets} />}
+
       </main>
 
       {/* Footer */}
@@ -316,8 +385,11 @@ const App: React.FC = () => {
             </ul>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto px-4 mt-12 pt-8 border-t border-slate-800 text-center text-xs">
-          © {new Date().getFullYear()} Koperasi Bersama Kaubun. Hak Cipta Dilindungi.
+        <div className="max-w-7xl mx-auto px-4 mt-12 pt-8 border-t border-slate-800 flex justify-between items-center text-xs">
+          <span>© {new Date().getFullYear()} Koperasi Bersama Kaubun. Hak Cipta Dilindungi.</span>
+          <button onClick={() => setView('admin')} className="flex items-center gap-1 text-slate-600 hover:text-slate-400">
+            <Lock size={12} /> Admin
+          </button>
         </div>
       </footer>
 

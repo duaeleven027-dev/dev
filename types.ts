@@ -1,3 +1,4 @@
+
 export enum Category {
   Snacks = 'Camilan & Kue Kering',
   WetCakes = 'Kue Basah',
@@ -34,4 +35,37 @@ export interface Message {
   role: 'user' | 'model';
   text: string;
   timestamp: Date;
+}
+
+export type OrderStatus = 'pending' | 'completed' | 'cancelled';
+
+export interface Order {
+  id: string;
+  customerName: string; // Simplified for WhatsApp orders usually, but used for internal tracking
+  date: string;
+  total: number;
+  status: OrderStatus;
+  items: CartItem[];
+}
+
+export interface Registrant {
+  id: string;
+  firstName: string;
+  lastName: string;
+  businessName: string;
+  phone: string;
+  productType: string;
+  date: string;
+  status: 'new' | 'reviewed';
+}
+
+export interface Outlet {
+  id: string;
+  name: string;
+  district: string; // Kaubun, Sangkulirang, dll
+  address: string;
+  phone: string;
+  hours: string;
+  imageUrl: string;
+  mapUrl: string; // Link ke Google Maps
 }

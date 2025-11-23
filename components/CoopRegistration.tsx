@@ -1,15 +1,32 @@
 import React, { useState } from 'react';
 import { UserPlus, CheckCircle } from 'lucide-react';
+import { Registrant } from '../types';
 
-export const CoopRegistration: React.FC = () => {
+interface CoopRegistrationProps {
+  onRegister: (data: Omit<Registrant, 'id' | 'date' | 'status'>) => void;
+}
+
+export const CoopRegistration: React.FC<CoopRegistrationProps> = ({ onRegister }) => {
   const [submitted, setSubmitted] = useState(false);
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    businessName: '',
+    phone: '',
+    productType: 'Kuliner (Camilan/Kue)'
+  });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Simulate API call
-    setTimeout(() => {
-      setSubmitted(true);
-    }, 1000);
+    onRegister(formData);
+    setSubmitted(true);
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
   };
 
   if (submitted) {
@@ -22,7 +39,7 @@ export const CoopRegistration: React.FC = () => {
           Tim kami akan meninjau aplikasi Anda dan menghubungi Anda melalui WhatsApp dalam 2-3 hari kerja.
         </p>
         <button 
-          onClick={() => setSubmitted(false)}
+          onClick={() => { setSubmitted(false); setFormData({...formData, firstName: ''}); }}
           className="mt-8 text-brand-600 font-medium hover:underline"
         >
           Kirim pendaftaran lain
@@ -67,27 +84,27 @@ export const CoopRegistration: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Nama Depan</label>
-                  <input required type="text" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
+                  <input name="firstName" required type="text" value={formData.firstName} onChange={handleChange} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Nama Belakang</label>
-                  <input required type="text" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
+                  <input name="lastName" required type="text" value={formData.lastName} onChange={handleChange} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
                 </div>
               </div>
               
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Nama Usaha</label>
-                <input required type="text" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
+                <input name="businessName" required type="text" value={formData.businessName} onChange={handleChange} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Nomor WhatsApp</label>
-                <input required type="tel" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
+                <input name="phone" required type="tel" value={formData.phone} onChange={handleChange} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none" />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Jenis Produk</label>
-                <select className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+                <select name="productType" value={formData.productType} onChange={handleChange} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
                   <option>Kuliner (Camilan/Kue)</option>
                   <option>Kerajinan & Suvenir</option>
                   <option>Fashion & Tekstil</option>

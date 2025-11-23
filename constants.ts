@@ -1,4 +1,5 @@
-import { Category, Product, NewsItem } from './types';
+
+import { Category, Product, NewsItem, Order, Registrant, Outlet } from './types';
 
 export const MOCK_PRODUCTS: Product[] = [
   {
@@ -77,6 +78,91 @@ export const MOCK_NEWS: NewsItem[] = [
     date: '02 Nov 2023',
     summary: 'Lebih dari 50 pengusaha lokal berkumpul di Kaubun untuk belajar strategi pemasaran media sosial.',
     imageUrl: 'https://picsum.photos/600/400?random=11'
+  }
+];
+
+export const MOCK_ORDERS: Order[] = [
+  {
+    id: 'ORD-001',
+    customerName: 'Budi Santoso',
+    date: '2023-11-01',
+    total: 150000,
+    status: 'completed',
+    items: []
+  },
+  {
+    id: 'ORD-002',
+    customerName: 'Siti Aminah',
+    date: '2023-11-05',
+    total: 35000,
+    status: 'pending',
+    items: []
+  }
+];
+
+export const MOCK_REGISTRANTS: Registrant[] = [
+  {
+    id: 'REG-001',
+    firstName: 'Ahmad',
+    lastName: 'Rizal',
+    businessName: 'Keripik Singkong Juara',
+    phone: '08123456789',
+    productType: 'Kuliner',
+    date: '2023-10-20',
+    status: 'reviewed'
+  },
+  {
+    id: 'REG-002',
+    firstName: 'Dewi',
+    lastName: 'Lestari',
+    businessName: 'Tenun Ikat Sangkulirang',
+    phone: '08129876543',
+    productType: 'Fashion & Tekstil',
+    date: '2023-11-02',
+    status: 'new'
+  }
+];
+
+export const MOCK_OUTLETS: Outlet[] = [
+  {
+    id: '1',
+    name: 'Sentra UMKM Kaubun Utama',
+    district: 'Kaubun',
+    address: 'Jl. Poros Kaubun No. 45, Desa Bumi Etam',
+    phone: '081234567001',
+    hours: '08:00 - 17:00 WITA',
+    imageUrl: 'https://picsum.photos/400/300?random=20',
+    mapUrl: 'https://maps.google.com'
+  },
+  {
+    id: '2',
+    name: 'Rumah Oleh-Oleh Sangkulirang',
+    district: 'Sangkulirang',
+    address: 'Jl. Dermaga Benua Baru, Sangkulirang',
+    phone: '081234567002',
+    hours: '09:00 - 20:00 WITA',
+    imageUrl: 'https://picsum.photos/400/300?random=21',
+    mapUrl: 'https://maps.google.com'
+  },
+  {
+    id: '3',
+    name: 'Galeri Kerajinan Kaliorang',
+    district: 'Kaliorang',
+    address: 'Jl. Poros Kaliorang, Desa Bukit Harapan',
+    phone: '081234567003',
+    hours: '08:00 - 16:00 WITA',
+    imageUrl: 'https://picsum.photos/400/300?random=22',
+    mapUrl: 'https://maps.google.com'
+  },
+  {
+    id: '4',
+    name: 'Pusat Jajanan Bengalon',
+    district: 'Bengalon',
+    address: 'Jl. Mulawarman, Sepaso, Bengalon',
+    phone: '081234567004',
+    hours: '10:00 - 22:00 WITA',
+    imageUrl: 'https://picsum.photos/400/300?random=23',
+    mapUrl: 'https://maps.google.com'
   }
 ];
 
